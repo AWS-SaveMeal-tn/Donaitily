@@ -30,3 +30,13 @@ output "nat_gateway_id" {
 output "internet_gateway_id" {
   value = aws_internet_gateway.this.id
 }
+
+output "private_nat_route_table_id" {
+  description = "ID de la route table privée (NAT) partagée par frontend et backend"
+  value       = aws_route_table.private_nat.id
+}
+
+output "db_route_table_id" {
+  description = "ID de la route table DB (sans internet)"
+  value       = aws_route_table.db.id
+}

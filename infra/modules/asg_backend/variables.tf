@@ -1,0 +1,60 @@
+variable "name_prefix" {
+  description = "Préfixe de nommage"
+  type        = string
+}
+
+variable "instance_type" {
+  description = "Type d'instance EC2"
+  type        = string
+}
+
+variable "instance_profile_name" {
+  description = "Nom de l'instance profile IAM"
+  type        = string
+}
+
+variable "backend_sg_id" {
+  description = "ID du Security Group backend"
+  type        = string
+}
+
+variable "backend_subnet_ids" {
+  description = "IDs des subnets privés pour l'ASG backend"
+  type        = list(string)
+}
+
+variable "asg_min" {
+  description = "Capacité minimale de l'ASG"
+  type        = number
+  default     = 1
+}
+
+variable "asg_max" {
+  description = "Capacité maximale de l'ASG"
+  type        = number
+  default     = 3
+}
+
+variable "asg_desired" {
+  description = "Capacité désirée de l'ASG"
+  type        = number
+  default     = 2
+}
+
+variable "db_host" {
+  description = "Adresse de la base de données (passée au user_data)"
+  type        = string
+  default     = ""
+}
+
+variable "s3_bucket_name" {
+  description = "Nom du bucket S3 applicatif (passé au user_data)"
+  type        = string
+  default     = ""
+}
+
+variable "key_name" {
+  description = "Nom de la key pair EC2 (optionnel)"
+  type        = string
+  default     = null
+}

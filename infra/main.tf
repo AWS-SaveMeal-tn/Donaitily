@@ -18,6 +18,7 @@ module "security_groups" {
   vpc_cidr    = var.vpc_cidr
 }
 
+# L3 — Instance de test (peut être détruite une fois L4 validé)
 module "app_instance" {
   source = "./modules/compute_app"
 
@@ -28,4 +29,79 @@ module "app_instance" {
   instance_profile_name = var.lab_instance_profile_name
   key_name              = var.key_name
   app_repo_url          = var.app_repo_url
+}
+
+# L4 — ALB
+module "alb" {
+  source = "./modules/alb"
+
+  name_prefix       = local.name_prefix
+  vpc_id            = module.vpc.vpc_id
+  public_subnet_ids = module.vpc.public_subnet_ids
+  alb_sg_id         = module.security_groups.alb_sg_id
+}
+
+# L4 — ASG Frontend (subnets publics selon le diagramme)
+module "asg_frontend" {
+  source = "./modules/asg_frontend"
+
+  name_prefix           = local.name_prefix
+  instance_type         = var.instance_type
+  instance_profile_name = var.lab_instance_profile_name
+  key_name              = var.key_name
+  frontend_sg_id        = module.security_groups.frontend_sg_id
+  frontend_subnet_ids   = module.vpc.public_subnet_ids
+  target_group_arn      = module.alb.target_group_arn
+  asg_min               = var.asg_min
+  asg_max               = var.asg_max
+  asg_desired           = var.asg_desired
+  db_host               = module.rds.db_address
+  s3_bucket_name        = var.app_bucket_name
+}
+
+# L4 — ASG Backend (subnets privés)
+module "asg_backend" {
+  source = "./modules/asg_backend"
+
+  name_prefix           = local.name_prefix
+  instance_type         = var.instance_type
+  instance_profile_name = var.lab_instance_profile_name
+  key_name              = var.key_name
+  backend_sg_id         = module.security_groups.backend_sg_id
+  backend_subnet_ids    = module.vpc.backend_subnet_ids
+  asg_min               = var.asg_min
+  asg_max               = var.asg_max
+  asg_desired           = var.asg_desired
+  db_host               = module.rds.db_address
+  s3_bucket_name        = var.app_bucket_name
+}
+
+# L5 — RDS PostgreSQL
+module "rds" {
+  source = "./modules/rds"
+
+  name_prefix       = local.name_prefix
+  db_subnet_ids     = module.vpc.db_subnet_ids
+  db_sg_id          = module.security_groups.db_sg_id
+  db_instance_class = var.db_instance_class
+  db_name           = var.db_name
+  db_username       = var.db_username
+  db_password       = var.db_password
+}
+
+# L5 — S3 Gateway Endpoint uniquement (buckets créés via scripts/s3_setup.ps1)
+# Le SCP du Learner Lab bloque s3:GetBucketObjectLockConfiguration,
+# ce qui empêche le provider Terraform v5 de gérer les buckets S3.
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = module.vpc.vpc_id
+  service_name      = "com.amazonaws.${var.aws_region}.s3"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids = [
+    module.vpc.private_nat_route_table_id,
+    module.vpc.db_route_table_id,
+  ]
+
+  tags = {
+    Name = "${local.name_prefix}-s3-endpoint"
+  }
 }

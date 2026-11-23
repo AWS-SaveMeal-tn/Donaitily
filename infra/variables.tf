@@ -97,3 +97,66 @@ variable "app_repo_url" {
   type        = string
   default     = ""
 }
+
+############################
+# Auto Scaling
+############################
+variable "asg_min" {
+  description = "Capacité minimale des ASG"
+  type        = number
+  default     = 1
+}
+
+variable "asg_max" {
+  description = "Capacité maximale des ASG"
+  type        = number
+  default     = 3
+}
+
+variable "asg_desired" {
+  description = "Capacité désirée des ASG"
+  type        = number
+  default     = 2
+}
+
+############################
+# RDS
+############################
+variable "db_instance_class" {
+  description = "Classe d'instance RDS"
+  type        = string
+  default     = "db.t3.micro"
+}
+
+variable "db_name" {
+  description = "Nom de la base de données"
+  type        = string
+  default     = "donatily"
+}
+
+variable "db_username" {
+  description = "Nom d'utilisateur RDS"
+  type        = string
+  default     = "donatily_admin"
+}
+
+variable "db_password" {
+  description = "Mot de passe RDS (sensible)"
+  type        = string
+  sensitive   = true
+}
+
+############################
+# S3 (géré hors Terraform — SCP Learner Lab)
+############################
+variable "app_bucket_name" {
+  description = "Nom du bucket S3 applicatif (créé via scripts/s3_setup.ps1)"
+  type        = string
+  default     = ""
+}
+
+variable "backup_bucket_name" {
+  description = "Nom du bucket S3 backup (créé via scripts/s3_setup.ps1)"
+  type        = string
+  default     = ""
+}

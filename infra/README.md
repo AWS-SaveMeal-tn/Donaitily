@@ -1,74 +1,65 @@
-# Donatily — Terraform · L3 Réseau et socle de calcul
+# Donatily — Infrastructure Terraform
 
-**Donatily** est une plateforme SaaS qui met en relation les commerces avec les associations et les clubs solidaires afin de faciliter la redistribution des produits invendus, des dons et des ressources essentielles en Tunisie.
+**Donatily** est une plateforme SaaS de redistribution de produits invendus (Tunisie).
 
-## Architecture déployée
+## Architecture
 
 ```
-                        Users
-                          │
-                    Cognito / WAF
-                          │
-                   Internet Gateway
-                          │
-                   ALB (subnets publics, 2 AZ)
-                    ┌─────┴─────┐
-           ASG Frontend       ASG Frontend
-          (public, AZ-a)     (public, AZ-b)
-                    └─────┬─────┘
-           ASG Backend    │    ASG Backend
-          (privé, AZ-a)   │   (privé, AZ-b)
-                NAT GW ◄──┘             │
-              (AZ-a, lié aux            │
-             instances backend)         │
-                          └─────────────┤
-                               S3 Gateway Endpoint ──→ S3
-                          │
-              RDS + Sauvegarde Automatique
-                (subnet privé DB, AZ-c) ──→ S3 (Backup)
+Internet → IGW → ALB (public, 2 AZ)
+                  ↓
+       ASG Frontend (public subnets, 2 AZ) — nginx
+                  ↓
+       ASG Backend (private subnets, 2 AZ) — API :8080
+                  ↓ via NAT GW (AZ-a)
+       S3 Gateway Endpoint ──→ S3 (app + backup)
+                  ↓
+       RDS PostgreSQL (private DB subnets, AZ-a/b)
+                  ↓
+       S3 Backup
 ```
-
-> **NAT Gateway** : une seule NAT Gateway classique déployée dans le subnet public d'AZ-a, partagée par les instances backend des deux AZ.
 
 ## Modules
 
-| Module | Rôle |
-|---|---|
-| `modules/vpc` | VPC, subnets 2 AZ, IGW, NAT Gateway classique, tables de routage |
-| `modules/security_groups` | SG ALB / frontend / backend / DB |
-| `modules/compute_app` | Première instance EC2 privée (frontend) |
-
-Les fichiers racine (`vpc.tf`, `security_groups.tf`, `compute_frontend.tf`) **appellent** ces modules.
-
-Prévu pour les livrables suivants (L4+) : ALB, ASG, RDS, S3, CloudWatch.
+| Module | Livrable | Rôle |
+|---|---|---|
+| `modules/vpc` | L3 | VPC, subnets multi-AZ, IGW, NAT GW, tables de routage |
+| `modules/security_groups` | L3 | SG: ALB / frontend / backend / DB |
+| `modules/compute_app` | L3 | Instance EC2 frontend de test |
+| `modules/alb` | L4 | Application Load Balancer + Target Group + Listener |
+| `modules/asg_frontend` | L4 | Launch Template + ASG frontend (subnets publics) |
+| `modules/asg_backend` | L4 | Launch Template + ASG backend (subnets privés) |
+| `modules/rds` | L5 | RDS PostgreSQL, subnet group, backups automatiques |
+| `modules/s3` | L5 | Buckets S3 app + backup, S3 Gateway Endpoint |
 
 ## Déploiement
 
 ```powershell
-cd terraform
+cd infra
 copy terraform.tfvars.example terraform.tfvars
+# Éditer terraform.tfvars : définir db_password
 terraform init -upgrade
 terraform plan
 terraform apply
 ```
 
-Connexion à l'instance privée (pas d'IP publique) :
+## Vérifications
 
 ```powershell
+# URL de l'application
+terraform output alb_url
+
+# Connexion SSM à l'instance de test L3
 terraform output ssm_connect
-# puis coller la commande aws ssm start-session ...
+
+# Health check ALB
+$alb = terraform output -raw alb_dns_name
+curl "http://$alb/health"
 ```
-
-Preuve du NAT :
-
-```text
-cat /usr/share/nginx/html/nat-check.txt
-```
-
-(`NAT_OK` + une IP publique = la sortie Internet fonctionne.)
 
 ## Destruction
 
 ```powershell
-..\scripts\destroy.ps1
+.\scripts\destroy.ps1
 ```
+
+> **Note Learner Lab** : Le state est local. Renouveler les credentials AWS dans `~/.aws/credentials` à chaque session.

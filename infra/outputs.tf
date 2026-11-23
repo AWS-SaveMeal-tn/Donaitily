@@ -44,3 +44,47 @@ output "ssm_connect" {
   description = "Commande pour ouvrir un shell SSM sur l'instance privée"
   value       = "aws ssm start-session --target ${module.app_instance.instance_id} --region ${var.aws_region}"
 }
+
+# L4 — ALB
+output "alb_dns_name" {
+  description = "DNS de l'ALB — point d'entrée public de l'application"
+  value       = module.alb.alb_dns_name
+}
+
+output "alb_url" {
+  description = "URL HTTP de l'application"
+  value       = "http://${module.alb.alb_dns_name}"
+}
+
+# L4 — ASG
+output "asg_frontend_name" {
+  value = module.asg_frontend.asg_name
+}
+
+output "asg_backend_name" {
+  value = module.asg_backend.asg_name
+}
+
+# L5 — RDS
+output "db_endpoint" {
+  description = "Endpoint RDS (host:port)"
+  value       = module.rds.db_endpoint
+  sensitive   = true
+}
+
+output "db_address" {
+  description = "Adresse RDS (host uniquement)"
+  value       = module.rds.db_address
+  sensitive   = true
+}
+
+# L5 — S3 (buckets gérés via scripts/s3_setup.ps1 — SCP Learner Lab)
+output "app_bucket_name" {
+  description = "Nom du bucket S3 applicatif (créé via s3_setup.ps1)"
+  value       = var.app_bucket_name
+}
+
+output "s3_endpoint_id" {
+  description = "ID du S3 Gateway Endpoint"
+  value       = aws_vpc_endpoint.s3.id
+}

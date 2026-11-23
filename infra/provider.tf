@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "5.31.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.6"
+    }
   }
 
   # State local : volontaire. L'infra est détruite à chaque TP (terraform destroy),
