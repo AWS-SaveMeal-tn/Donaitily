@@ -63,3 +63,21 @@ variable "key_name" {
   type        = string
   default     = null
 }
+
+variable "app_repo_url" {
+  description = "URL du dépôt Git de l'application"
+  type        = string
+  default     = ""
+}
+
+variable "backend_api_url" {
+  description = "URL racine de l'API Backend"
+  type        = string
+  default     = ""
+}
+
+variable "alb_dns_name" {
+  description = "DNS de l'ALB"
+  type        = string
+  default     = ""
+}

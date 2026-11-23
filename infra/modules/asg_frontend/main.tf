@@ -48,8 +48,9 @@ resource "aws_launch_template" "frontend" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data_frontend.sh.tpl", {
-    db_host   = var.db_host
-    s3_bucket = var.s3_bucket_name
+    app_repo_url    = var.app_repo_url
+    backend_api_url = var.backend_api_url
+    alb_dns_name    = var.alb_dns_name
   }))
 
   tag_specifications {

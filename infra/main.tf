@@ -51,12 +51,13 @@ module "asg_frontend" {
   key_name              = var.key_name
   frontend_sg_id        = module.security_groups.frontend_sg_id
   frontend_subnet_ids   = module.vpc.public_subnet_ids
-  target_group_arn      = module.alb.target_group_arn
+  target_group_arn      = module.alb.target_group_frontend_arn
   asg_min               = var.asg_min
   asg_max               = var.asg_max
   asg_desired           = var.asg_desired
-  db_host               = module.rds.db_address
-  s3_bucket_name        = var.app_bucket_name
+  app_repo_url          = var.app_repo_url
+  backend_api_url       = "http://${module.alb.alb_dns_name}"
+  alb_dns_name          = module.alb.alb_dns_name
 }
 
 # L4 — ASG Backend (subnets privés)
@@ -69,11 +70,18 @@ module "asg_backend" {
   key_name              = var.key_name
   backend_sg_id         = module.security_groups.backend_sg_id
   backend_subnet_ids    = module.vpc.backend_subnet_ids
+  target_group_arn      = module.alb.target_group_backend_arn
   asg_min               = var.asg_min
   asg_max               = var.asg_max
   asg_desired           = var.asg_desired
+  app_repo_url          = var.app_repo_url
   db_host               = module.rds.db_address
+  db_name               = var.db_name
+  db_user               = var.db_username
+  db_password           = var.db_password
   s3_bucket_name        = var.app_bucket_name
+  alb_dns_name          = module.alb.alb_dns_name
+  aws_region            = var.aws_region
 }
 
 # L5 — RDS PostgreSQL

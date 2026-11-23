@@ -58,3 +58,46 @@ variable "key_name" {
   type        = string
   default     = null
 }
+
+variable "target_group_arn" {
+  description = "ARN du Target Group backend sur l'ALB"
+  type        = string
+  default     = null
+}
+
+variable "app_repo_url" {
+  description = "URL du dépôt Git de l'application"
+  type        = string
+  default     = ""
+}
+
+variable "db_name" {
+  description = "Nom de la base de données"
+  type        = string
+  default     = "donatily"
+}
+
+variable "db_user" {
+  description = "Utilisateur PostgreSQL"
+  type        = string
+  default     = "donatily_admin"
+}
+
+variable "db_password" {
+  description = "Mot de passe PostgreSQL"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
+variable "alb_dns_name" {
+  description = "DNS de l'ALB"
+  type        = string
+  default     = ""
+}
+
+variable "aws_region" {
+  description = "Région AWS"
+  type        = string
+  default     = "us-east-1"
+}

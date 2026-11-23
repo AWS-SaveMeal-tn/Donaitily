@@ -48,8 +48,14 @@ resource "aws_launch_template" "backend" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data_backend.sh.tpl", {
-    db_host   = var.db_host
-    s3_bucket = var.s3_bucket_name
+    app_repo_url = var.app_repo_url
+    db_host      = var.db_host
+    db_name      = var.db_name
+    db_user      = var.db_user
+    db_password  = var.db_password
+    s3_bucket    = var.s3_bucket_name
+    alb_dns_name = var.alb_dns_name
+    aws_region   = var.aws_region
   }))
 
   tag_specifications {
@@ -66,12 +72,14 @@ resource "aws_launch_template" "backend" {
 }
 
 resource "aws_autoscaling_group" "backend" {
-  name                = "${var.name_prefix}-asg-backend"
-  vpc_zone_identifier = var.backend_subnet_ids
-  min_size            = var.asg_min
-  max_size            = var.asg_max
-  desired_capacity    = var.asg_desired
-  health_check_type   = "EC2"
+  name                      = "${var.name_prefix}-asg-backend"
+  vpc_zone_identifier       = var.backend_subnet_ids
+  min_size                  = var.asg_min
+  max_size                  = var.asg_max
+  desired_capacity          = var.asg_desired
+  health_check_type         = var.target_group_arn != null ? "ELB" : "EC2"
+  health_check_grace_period = 180
+  target_group_arns         = var.target_group_arn != null ? [var.target_group_arn] : []
 
   launch_template {
     id      = aws_launch_template.backend.id

@@ -17,3 +17,13 @@ output "target_group_arn" {
   description = "ARN du Target Group frontend"
   value       = aws_lb_target_group.frontend.arn
 }
+
+output "target_group_frontend_arn" {
+  description = "ARN du Target Group frontend"
+  value       = aws_lb_target_group.frontend.arn
+}
+
+output "target_group_backend_arn" {
+  description = "ARN du Target Group backend"
+  value       = aws_lb_target_group.backend.arn
+}
