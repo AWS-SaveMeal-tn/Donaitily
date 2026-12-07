@@ -178,3 +178,42 @@ resource "aws_route_table_association" "db" {
   subnet_id      = aws_subnet.db[count.index].id
   route_table_id = aws_route_table.db.id
 }
+
+############################
+# NACL dédié aux sous-réseaux DB (Défense en profondeur — stateless)
+# Autorise uniquement PostgreSQL (5432) depuis les subnets Backend
+# et le trafic retour sur les ports éphémères (1024-65535).
+############################
+
+resource "aws_network_acl" "db" {
+  vpc_id     = aws_vpc.this.id
+  subnet_ids = aws_subnet.db[*].id
+
+  dynamic "ingress" {
+    for_each = var.backend_subnet_cidrs
+    content {
+      protocol   = "tcp"
+      rule_no    = 100 + ingress.key * 10
+      action     = "allow"
+      cidr_block = ingress.value
+      from_port  = 5432
+      to_port    = 5432
+    }
+  }
+
+  dynamic "egress" {
+    for_each = var.backend_subnet_cidrs
+    content {
+      protocol   = "tcp"
+      rule_no    = 100 + egress.key * 10
+      action     = "allow"
+      cidr_block = egress.value
+      from_port  = 1024
+      to_port    = 65535
+    }
+  }
+
+  tags = {
+    Name = "${var.name_prefix}-nacl-db"
+  }
+}

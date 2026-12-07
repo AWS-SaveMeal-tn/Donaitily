@@ -12,7 +12,7 @@ data "aws_ami" "al2023" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-kernel-6.1-x86_64"]
+    values = ["al2023-ami-2023.*-kernel-6.1-x86_64"]
   }
 
   filter {
@@ -48,9 +48,14 @@ resource "aws_launch_template" "frontend" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data_frontend.sh.tpl", {
-    app_repo_url    = var.app_repo_url
-    backend_api_url = var.backend_api_url
-    alb_dns_name    = var.alb_dns_name
+    app_repo_url         = var.app_repo_url
+    backend_api_url      = var.backend_api_url
+    alb_dns_name         = var.alb_dns_name
+    aws_region           = var.aws_region
+    ssm_secret_key_param = var.ssm_secret_key_param
+    cw_log_group_nginx   = var.cw_log_group_nginx
+    cw_log_group_app     = var.cw_log_group_app
+    cw_log_group_system  = var.cw_log_group_system
   }))
 
   tag_specifications {

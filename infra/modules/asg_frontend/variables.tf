@@ -81,3 +81,29 @@ variable "alb_dns_name" {
   type        = string
   default     = ""
 }
+
+variable "aws_region" {
+  description = "Région AWS"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "ssm_secret_key_param" {
+  description = "Nom du paramètre SSM contenant la SECRET_KEY Django frontend"
+  type        = string
+}
+
+variable "cw_log_group_nginx" {
+  description = "Nom du Log Group CloudWatch pour Nginx"
+  type        = string
+}
+
+variable "cw_log_group_app" {
+  description = "Nom du Log Group CloudWatch pour l'application frontend"
+  type        = string
+}
+
+variable "cw_log_group_system" {
+  description = "Nom du Log Group CloudWatch pour les logs système"
+  type        = string
+}

@@ -1,0 +1,30 @@
+variable "name_prefix" {
+  description = "Préfixe de nommage des ressources"
+  type        = string
+}
+
+variable "environment" {
+  description = "Environnement (dev ou prod)"
+  type        = string
+}
+
+variable "log_retention_days" {
+  description = "Durée de rétention des journaux dans CloudWatch Logs (jours)"
+  type        = number
+  default     = 7
+}
+
+variable "alb_arn_suffix" {
+  description = "ARN suffix de l'ALB pour les métriques CloudWatch"
+  type        = string
+}
+
+variable "frontend_tg_arn_suffix" {
+  description = "ARN suffix du Target Group frontend"
+  type        = string
+}
+
+variable "asg_frontend_name" {
+  description = "Nom de l'Auto Scaling Group frontend"
+  type        = string
+}

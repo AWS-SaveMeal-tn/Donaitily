@@ -83,11 +83,24 @@ variable "db_user" {
   default     = "donatily_admin"
 }
 
-variable "db_password" {
-  description = "Mot de passe PostgreSQL"
+variable "ssm_db_password_param" {
+  description = "Nom du paramètre SSM contenant le mot de passe PostgreSQL"
   type        = string
-  sensitive   = true
-  default     = ""
+}
+
+variable "ssm_secret_key_param" {
+  description = "Nom du paramètre SSM contenant la SECRET_KEY Django backend"
+  type        = string
+}
+
+variable "cw_log_group_app" {
+  description = "Nom du Log Group CloudWatch pour les logs applicatifs backend"
+  type        = string
+}
+
+variable "cw_log_group_system" {
+  description = "Nom du Log Group CloudWatch pour les logs système"
+  type        = string
 }
 
 variable "alb_dns_name" {

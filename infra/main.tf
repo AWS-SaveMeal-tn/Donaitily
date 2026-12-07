@@ -41,6 +41,25 @@ module "alb" {
   alb_sg_id         = module.security_groups.alb_sg_id
 }
 
+# L6 — Secrets (SSM Parameter Store SecureString)
+module "secrets" {
+  source = "./modules/secrets"
+
+  name_prefix = local.name_prefix
+  db_password = var.db_password
+}
+
+# L6 — CloudWatch Logs & Alarmes
+module "cloudwatch" {
+  source = "./modules/cloudwatch"
+
+  name_prefix            = local.name_prefix
+  environment            = var.environment
+  alb_arn_suffix         = module.alb.alb_arn_suffix
+  frontend_tg_arn_suffix = module.alb.target_group_frontend_arn_suffix
+  asg_frontend_name      = "${local.name_prefix}-asg-frontend"
+}
+
 # L4 — ASG Frontend (subnets publics selon le diagramme)
 module "asg_frontend" {
   source = "./modules/asg_frontend"
@@ -58,6 +77,11 @@ module "asg_frontend" {
   app_repo_url          = var.app_repo_url
   backend_api_url       = "http://${module.alb.alb_dns_name}"
   alb_dns_name          = module.alb.alb_dns_name
+  aws_region            = var.aws_region
+  ssm_secret_key_param  = module.secrets.frontend_secret_key_param_name
+  cw_log_group_nginx    = module.cloudwatch.log_group_names.frontend_nginx
+  cw_log_group_app      = module.cloudwatch.log_group_names.frontend_app
+  cw_log_group_system   = module.cloudwatch.log_group_names.system
 }
 
 # L4 — ASG Backend (subnets privés)
@@ -78,10 +102,13 @@ module "asg_backend" {
   db_host               = module.rds.db_address
   db_name               = var.db_name
   db_user               = var.db_username
-  db_password           = var.db_password
+  ssm_db_password_param = module.secrets.db_password_param_name
+  ssm_secret_key_param  = module.secrets.backend_secret_key_param_name
   s3_bucket_name        = var.app_bucket_name
   alb_dns_name          = module.alb.alb_dns_name
   aws_region            = var.aws_region
+  cw_log_group_app      = module.cloudwatch.log_group_names.backend_app
+  cw_log_group_system   = module.cloudwatch.log_group_names.system
 }
 
 # L5 — RDS PostgreSQL

@@ -88,3 +88,23 @@ output "s3_endpoint_id" {
   description = "ID du S3 Gateway Endpoint"
   value       = aws_vpc_endpoint.s3.id
 }
+
+# L6 — CloudWatch & Secrets
+output "cloudwatch_log_groups" {
+  description = "Noms des Log Groups CloudWatch"
+  value       = module.cloudwatch.log_group_names
+}
+
+output "cloudwatch_alarms" {
+  description = "Noms des alarmes CloudWatch"
+  value       = module.cloudwatch.alarm_names
+}
+
+output "ssm_secret_parameters" {
+  description = "Noms des paramètres SSM SecureString"
+  value = {
+    db_password         = module.secrets.db_password_param_name
+    backend_secret_key  = module.secrets.backend_secret_key_param_name
+    frontend_secret_key = module.secrets.frontend_secret_key_param_name
+  }
+}
