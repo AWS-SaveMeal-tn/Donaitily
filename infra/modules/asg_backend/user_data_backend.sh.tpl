@@ -63,7 +63,7 @@ done
 # 7. Run collectstatic, migrations & demo seed data
 ./venv/bin/python manage.py collectstatic --noinput || true
 ./venv/bin/python manage.py migrate --noinput || true
-./venv/bin/python manage.py seed_demo_data || true
+./venv/bin/python manage.py init_admin || true
 
 # 8. Create Systemd Service with centralized log files
 cat > /etc/systemd/system/donatily-backend.service <<'SERVICE'
