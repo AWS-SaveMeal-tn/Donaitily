@@ -37,3 +37,8 @@ output "target_group_backend_arn" {
   description = "ARN du Target Group backend"
   value       = aws_lb_target_group.backend.arn
 }
+
+output "target_group_backend_arn_suffix" {
+  description = "ARN suffix du Target Group backend (utilisé par CloudWatch)"
+  value       = aws_lb_target_group.backend.arn_suffix
+}

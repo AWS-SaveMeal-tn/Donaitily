@@ -106,6 +106,18 @@ resource "aws_security_group" "backend" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  dynamic "egress" {
+    for_each = var.email_notifications_enabled ? { smtp = var.smtp_port } : {}
+
+    content {
+      description = "SMTP outbound for email notifications"
+      from_port   = egress.value
+      to_port     = egress.value
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  }
+
   tags = {
     Name = "${var.name_prefix}-sg-backend"
   }

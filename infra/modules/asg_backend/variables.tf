@@ -114,3 +114,62 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+
+variable "backup_bucket_name" {
+  description = "Nom du bucket S3 pour les sauvegardes RDS"
+  type        = string
+  default     = ""
+}
+
+variable "sns_app_topic_arn" {
+  description = "ARN du topic SNS pour les notifications applicatives"
+  type        = string
+  default     = ""
+}
+
+variable "email_notifications_enabled" {
+  description = "Active les notifications e-mail SMTP de l'application"
+  type        = bool
+  default     = false
+}
+
+variable "smtp_host" {
+  description = "Serveur SMTP"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_port" {
+  description = "Port SMTP"
+  type        = number
+  default     = 587
+}
+
+variable "smtp_username" {
+  description = "Nom d'utilisateur SMTP"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_from_email" {
+  description = "Adresse expéditeur des e-mails"
+  type        = string
+  default     = ""
+}
+
+variable "smtp_use_tls" {
+  description = "Utilise STARTTLS pour SMTP"
+  type        = bool
+  default     = true
+}
+
+variable "smtp_use_ssl" {
+  description = "Utilise SSL implicite pour SMTP"
+  type        = bool
+  default     = false
+}
+
+variable "ssm_smtp_password_param" {
+  description = "Nom du paramètre SSM SecureString contenant le mot de passe SMTP"
+  type        = string
+}

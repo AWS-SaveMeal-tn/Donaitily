@@ -30,6 +30,25 @@ resource "aws_ssm_parameter" "db_password" {
   }
 }
 
+resource "aws_ssm_parameter" "smtp_password" {
+  count = var.email_notifications_enabled ? 1 : 0
+  name        = "/${var.name_prefix}/smtp_password"
+  description = "Mot de passe d'application SMTP pour les e-mails Donatily"
+  type        = "SecureString"
+  value       = var.smtp_password
+
+  lifecycle {
+    precondition {
+      condition     = length(trimspace(var.smtp_password)) > 0
+      error_message = "smtp_password doit être renseigné quand email_notifications_enabled est true."
+    }
+  }
+
+  tags = {
+    Name = "${var.name_prefix}-smtp-password"
+  }
+}
+
 resource "aws_ssm_parameter" "backend_secret_key" {
   name        = "/${var.name_prefix}/backend_secret_key"
   description = "Django SECRET_KEY du Backend Donatily"

@@ -1,6 +1,6 @@
 output "db_instance_id" {
-  description = "ID de l'instance RDS"
-  value       = aws_db_instance.this.id
+  description = "ID (identifier) de l'instance RDS"
+  value       = aws_db_instance.this.identifier
 }
 
 output "db_endpoint" {
