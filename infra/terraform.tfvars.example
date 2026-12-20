@@ -1,6 +1,19 @@
 # cp terraform.tfvars.example terraform.tfvars   (terraform.tfvars est ignoré par Git)
 environment  = "dev"
 app_repo_url = ""
+alert_email  = "admin@example.com"
+
+# Notifications e-mail Gmail via SMTP. Le mot de passe est stocké à part
+# dans SSM SecureString sous /donatily-dev/smtp_password.
+#if there is no SMTP configuration keep email_notifications_enabled = false
+email_notifications_enabled = true
+smtp_host                    = "smtp.gmail.com"
+smtp_port                    = 587
+smtp_username                = ""
+smtp_from_email              = ""
+smtp_password                = ""
+smtp_use_tls                 = true
+smtp_use_ssl                 = false
 
 # Optionnel : key pair du Learner Lab (sinon SSM)
 # key_name = "vockey"

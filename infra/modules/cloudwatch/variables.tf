@@ -24,7 +24,25 @@ variable "frontend_tg_arn_suffix" {
   type        = string
 }
 
+variable "backend_tg_arn_suffix" {
+  description = "ARN suffix du Target Group backend"
+  type        = string
+  default     = ""
+}
+
 variable "asg_frontend_name" {
   description = "Nom de l'Auto Scaling Group frontend"
   type        = string
+}
+
+variable "rds_instance_id" {
+  description = "Identifiant de l'instance RDS PostgreSQL"
+  type        = string
+  default     = ""
+}
+
+variable "sns_alerts_topic_arn" {
+  description = "ARN du topic SNS pour l'envoi des alertes par e-mail"
+  type        = string
+  default     = ""
 }

@@ -42,20 +42,6 @@ resource "aws_subnet" "public" {
   }
 }
 
-resource "aws_subnet" "frontend" {
-  count = local.az_count
-
-  vpc_id                  = aws_vpc.this.id
-  cidr_block              = var.frontend_subnet_cidrs[count.index]
-  availability_zone       = var.azs[count.index]
-  map_public_ip_on_launch = false
-
-  tags = {
-    Name = "${var.name_prefix}-frontend-${var.azs[count.index]}"
-    Tier = "frontend"
-  }
-}
-
 resource "aws_subnet" "backend" {
   count = local.az_count
 
@@ -147,13 +133,6 @@ resource "aws_route_table" "private_nat" {
   tags = {
     Name = "${var.name_prefix}-rt-private-nat"
   }
-}
-
-resource "aws_route_table_association" "frontend" {
-  count = local.az_count
-
-  subnet_id      = aws_subnet.frontend[count.index].id
-  route_table_id = aws_route_table.private_nat.id
 }
 
 resource "aws_route_table_association" "backend" {

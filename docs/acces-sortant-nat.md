@@ -1,35 +1,24 @@
-﻿# §5.3 — Accès sortant : NAT Gateway régional
+﻿# §5.3 — Accès sortant : NAT Gateway zonal
 
-Les instances frontend et backend sont en **sous-réseaux privés** (pas d'IP publique). Elles ont pourtant besoin de sortir vers Internet : `dnf`, Git, API AWS, etc.
+Les instances frontend dans les sous-réseaux **publics** et les instances backend dans des sous-réseaux **privés**. Le frontend reçoit le trafic applicatif via l'ALB. Le backend a besoin d'un accès sortant pour l'installation et les services externes, sans être directement accessible depuis Internet.
 
 ## Options considérées
 
 | Solution | Disponibilité | Coût lab | Complexité | Décision |
 |---|---|---|---|---|
-| Instances dans un subnet public | Simple | Faible | Faible | Rejeté : exposer le compute |
-| NAT instance (EC2) | AZ unique, SPOF, à patcher | Instance + EIP | Haute | Rejeté |
-| NAT Gateway **zonal** (1 par AZ) | HA par AZ | 2 NAT + 2 EIP | Classique | Trop cher pour le lab |
-| NAT Gateway **régional** | Un seul NAT multi-AZ | 1 NAT + 1 EIP | Faible | **Retenu** |
+| Accès public direct du backend | Simple | Faible | Faible | Rejeté : backend privé |
+| NAT instance (EC2) | AZ unique, SPOF, à patcher | Instance + EIP | Haute | Non utilisé |
+| NAT Gateway zonal (1 seul pour 2 AZ) | Sortie Internet centralisée, résilience limitée (SPOF)| 1 NAT + 1 EIP | Faible | **Configuré** |
+| NAT Gateway zonal unique | Sortie backend partagée, SPOF et trafic inter-AZ possible | 1 NAT + 1 EIP | Faible | Non configuré |
 
-## Choix retenu : `nat_mode = "regional"`
+## Configuration déployée
 
-Un NAT Gateway **régional** (un seul NAT couvrant toutes les AZ) :
+Le code déploie une seule NAT Gateway **zonal** :
 
-- déployé dans `aws_subnet.public[0]` avec une EIP dédiée (`aws_eip.nat_regional`) ;
-- les tables de routage frontend et backend de chaque AZ envoient `0.0.0.0/0` vers ce NAT unique ;
-- AWS gère la disponibilité interne du NAT Gateway (SLA 99,9 %) ;
-- l'Internet Gateway reste le point d'entrée/sortie du VPC (ALB plus tard, NAT aujourd'hui).
+- elle est placée dans `aws_subnet.public[0]` avec une EIP dédiée ;
+- une seule table de routage privée partagée associe les sous-réseaux backend de toutes les AZ et envoie leur route `0.0.0.0/0` vers cette NAT Gateway ;
+- les sous-réseaux frontend utilisent la route publique via l'Internet Gateway, pas la NAT Gateway ;
+- les sous-réseaux DB n'ont pas de route par défaut vers Internet ;
+- le trafic S3 du backend peut utiliser le S3 Gateway Endpoint associé à la table de routage privée.
 
-Les sous-réseaux **DB** n'ont **pas** de route Internet : la base ne doit pas sortir (principe de moindre privilège).
-
-## Repli
-
-Si le Learner Lab refuse le NAT régional :
-
-```hcl
-nat_mode = "zonal"
-```
-
-dans `terraform.tfvars`, puis `terraform apply`. Cela crée un NAT + EIP par AZ dans les subnets publics.
-
-Variable : `terraform/variables.tf` → `nat_mode`. Implémentation : `terraform/modules/vpc`.
+Ce n'est pas une NAT régionale ni une configuration hautement disponible entre AZ : la sortie du backend dépend de la NAT Gateway de l'AZ-a. Si elle devient indisponible, la connectivité sortante du backend est affectée. Les accès ALB → frontend → backend → RDS sont des flux internes définis par les groupes de sécurité et ne passent pas par la NAT.

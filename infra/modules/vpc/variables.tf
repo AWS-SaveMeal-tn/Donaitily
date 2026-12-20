@@ -15,10 +15,6 @@ variable "public_subnet_cidrs" {
   type = list(string)
 }
 
-variable "frontend_subnet_cidrs" {
-  type = list(string)
-}
-
 variable "backend_subnet_cidrs" {
   type = list(string)
 }

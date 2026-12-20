@@ -48,17 +48,27 @@ resource "aws_launch_template" "backend" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data_backend.sh.tpl", {
-    app_repo_url          = var.app_repo_url
-    db_host               = var.db_host
-    db_name               = var.db_name
-    db_user               = var.db_user
-    ssm_db_password_param = var.ssm_db_password_param
-    ssm_secret_key_param  = var.ssm_secret_key_param
-    s3_bucket             = var.s3_bucket_name
-    alb_dns_name          = var.alb_dns_name
-    aws_region            = var.aws_region
-    cw_log_group_app      = var.cw_log_group_app
-    cw_log_group_system   = var.cw_log_group_system
+    app_repo_url                = var.app_repo_url
+    db_host                     = var.db_host
+    db_name                     = var.db_name
+    db_user                     = var.db_user
+    ssm_db_password_param       = var.ssm_db_password_param
+    ssm_secret_key_param        = var.ssm_secret_key_param
+    s3_bucket                   = var.s3_bucket_name
+    backup_bucket               = var.backup_bucket_name
+    sns_app_topic_arn           = var.sns_app_topic_arn
+    email_notifications_enabled = var.email_notifications_enabled
+    smtp_host                   = var.smtp_host
+    smtp_port                   = var.smtp_port
+    smtp_username               = var.smtp_username
+    smtp_from_email             = var.smtp_from_email
+    smtp_use_tls                = var.smtp_use_tls
+    smtp_use_ssl                = var.smtp_use_ssl
+    ssm_smtp_password_param     = var.ssm_smtp_password_param
+    alb_dns_name                = var.alb_dns_name
+    aws_region                  = var.aws_region
+    cw_log_group_app            = var.cw_log_group_app
+    cw_log_group_system         = var.cw_log_group_system
   }))
 
   tag_specifications {
