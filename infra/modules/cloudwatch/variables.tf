@@ -24,12 +24,6 @@ variable "frontend_tg_arn_suffix" {
   type        = string
 }
 
-variable "backend_tg_arn_suffix" {
-  description = "ARN suffix du Target Group backend"
-  type        = string
-  default     = ""
-}
-
 variable "asg_frontend_name" {
   description = "Nom de l'Auto Scaling Group frontend"
   type        = string

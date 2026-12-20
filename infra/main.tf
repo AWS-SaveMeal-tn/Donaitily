@@ -59,7 +59,6 @@ module "cloudwatch" {
   environment            = var.environment
   alb_arn_suffix         = module.alb.alb_arn_suffix
   frontend_tg_arn_suffix = module.alb.target_group_frontend_arn_suffix
-  backend_tg_arn_suffix  = module.alb.target_group_backend_arn_suffix
   asg_frontend_name      = "${local.name_prefix}-asg-frontend"
   rds_instance_id        = module.rds.db_instance_id
   sns_alerts_topic_arn   = module.sns.alerts_topic_arn

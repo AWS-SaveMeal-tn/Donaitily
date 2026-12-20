@@ -136,32 +136,6 @@ resource "aws_cloudwatch_metric_alarm" "frontend_high_cpu" {
   }
 }
 
-# ─── Alarme 4 : Instance Backend non saine derrière l'ALB ──────────────────────
-
-resource "aws_cloudwatch_metric_alarm" "alb_unhealthy_backend" {
-  alarm_name          = "${var.name_prefix}-alarm-alb-unhealthy-backend"
-  alarm_description   = "Déclenchée lorsqu'au moins une instance backend devient UnHealthy derrière l'ALB"
-  comparison_operator = "GreaterThanOrEqualToThreshold"
-  evaluation_periods  = 1
-  metric_name         = "UnHealthyHostCount"
-  namespace           = "AWS/ApplicationELB"
-  period              = 60
-  statistic           = "Maximum"
-  threshold           = 1
-  treat_missing_data  = "notBreaching"
-  alarm_actions       = local.alarm_actions
-  ok_actions          = local.alarm_actions
-
-  dimensions = {
-    LoadBalancer = var.alb_arn_suffix
-    TargetGroup  = var.backend_tg_arn_suffix
-  }
-
-  tags = {
-    Name = "${var.name_prefix}-alarm-alb-unhealthy-backend"
-  }
-}
-
 # ─── Alarme 5 : Perte de connexion / panne RDS PostgreSQL ─────────────────────
 
 resource "aws_cloudwatch_metric_alarm" "rds_unavailable" {
